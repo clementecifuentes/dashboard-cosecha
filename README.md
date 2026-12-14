@@ -48,6 +48,13 @@ las comparaciones: no hay que tocar nada más.
 - **`limpiar_geojson.py`** — Procesa los GeoJSON crudos y genera `data/campos.json`.
   Deduce la campaña del nombre del archivo, traduce los cultivos y descarta
   outliers (lotes menores a 0,5 ha y rindes mayores a 15 t/ha).
+  También **reparte los lotes cortados por el límite de partido**: al
+  intersectar, QGIS parte el lote en dos pero copia los atributos enteros en
+  cada pedazo, así que cada mitad se lleva la superficie y las toneladas
+  completas. El script los detecta por `Field Operation ID` repetido con la
+  misma `Area`, y reparte superficie y toneladas según lo que mide la
+  geometría de cada pedazo, que sí está bien recortada. El rinde y la humedad
+  no se tocan: son valores por hectárea. Avisa en pantalla con `[REPARTO]`.
 - **`data/campos.json`** — Lo que consume el dashboard. Es lo único que se publica.
 - **`data/LEEME.txt`** — Qué capa va en cada nombre de archivo.
 

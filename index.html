@@ -12,7 +12,6 @@
 :root {
   --bg:#0d1117; --surface:#161b22; --surface2:#21262d; --border:#30363d;
   --text:#e6edf3; --muted:#8b949e; --accent:#f0b429;
-  --s2026:#58a6ff; --s2025:#f0b429; --s2025F:#a78bfa;
   --girasol:#f0b429; --maiz:#e85d04; --trigo:#9ef0f0;
   --soja:#4ade80; --cebada:#c084fc; --otros:#64748b;
   --green:#3fb950; --red:#f85149;
@@ -50,10 +49,8 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .season-toggle{display:flex;gap:4px;}
 .season-btn{padding:3px 12px;border-radius:20px;border:1px solid var(--border);background:var(--surface2);color:var(--muted);font-family:'Space Mono',monospace;font-size:11px;font-weight:700;cursor:pointer;transition:all .15s;display:flex;align-items:center;gap:5px;}
 .season-btn .sdot{width:7px;height:7px;border-radius:50%;}
-.season-btn.active-2026{border-color:var(--s2026);background:rgba(88,166,255,.12);color:var(--s2026);}
-.season-btn.active-2025F{border-color:var(--s2025F);background:rgba(167,139,250,.12);color:var(--s2025F);}
-.season-btn.active-2025{border-color:var(--s2025);background:rgba(240,180,41,.12);color:var(--s2025);}
-.season-btn:not(.active-2026):not(.active-2025F):not(.active-2025){opacity:.45;}
+/* El color de cada temporada se aplica inline desde el bloque CAMPANAS */
+.season-btn:not(.on){opacity:.45;}
 .filter-info{font-size:10px;color:var(--text);font-weight:700;margin-left:4px;white-space:nowrap;}
 
 /* PARTIDO FILTER ROW */
@@ -70,18 +67,15 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .kpi-row{grid-column:1/-1;background:var(--border);display:flex;flex-direction:column;gap:1px;}
 .kpi-main{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:1px;}
 .kpi-pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;}
-.kpi-sub{display:grid;grid-template-columns:1fr 1px 1fr 1px 1fr;gap:1px;}
+.kpi-sub{display:flex;gap:1px;}
+.kpi-sub .kpi-card{flex:1;}
 .kpi-sep-v{background:var(--border);}
 .kpi-card{background:var(--surface);padding:12px 16px;position:relative;overflow:hidden;}
 .kpi-card::after{content:'';position:absolute;bottom:0;left:0;right:0;height:2px;opacity:0;transition:opacity .2s;}
 .kpi-card:hover::after{opacity:1;}
-.kpi-card.s2026::after{background:var(--s2026);}
-.kpi-card.s2025::after{background:var(--s2025);}
+.kpi-card::after{background:var(--c,var(--accent));}
 .kpi-season-tag{font-family:'Space Mono',monospace;font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;margin-bottom:4px;display:inline-block;}
-.kpi-season-tag.t2026{background:rgba(88,166,255,.15);color:var(--s2026);}
-.kpi-season-tag.t2025F{background:rgba(167,139,250,.15);color:var(--s2025F);}
-.kpi-season-tag.t2025{background:rgba(240,180,41,.15);color:var(--s2025);}
-.kpi-card.s2025F::after{background:var(--s2025F);}
+.kpi-season-tag{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 .kpi-label{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px;}
 .kpi-value{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--text);line-height:1;}
 .kpi-unit{font-size:10px;color:var(--muted);margin-left:2px;}
@@ -118,8 +112,6 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .cci-bars{display:flex;flex-direction:column;gap:3px;}
 .cci-bar-row{display:flex;align-items:center;gap:6px;}
 .cci-bar-lbl{font-family:'Space Mono',monospace;font-size:9px;width:120px;flex-shrink:0;}
-.cci-bar-lbl.t2026{color:var(--s2026);}
-.cci-bar-lbl.t2025{color:var(--s2025);}
 .cci-bar-bg{flex:1;height:4px;background:var(--border);border-radius:2px;}
 .cci-bar-fill{height:100%;border-radius:2px;transition:width .5s;}
 
@@ -133,8 +125,6 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .pb-bg{flex:1;height:3px;background:var(--border);border-radius:2px;}
 .pb-fill{height:100%;border-radius:2px;}
 .pb-val{font-family:'Space Mono',monospace;font-size:9px;width:52px;text-align:right;flex-shrink:0;}
-.pb-val.t2026{color:var(--s2026);}
-.pb-val.t2025{color:var(--s2025);}
 
 /* PAGE 2 */
 .page2-wrap{height:calc(100vh - 52px - 43px - 38px);overflow:auto;}
@@ -161,8 +151,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 .td-crop{display:inline-flex;align-items:center;gap:5px;}
 .td-dot{width:7px;height:7px;border-radius:50%;}
 .td-season{font-family:'Space Mono',monospace;font-size:9px;padding:2px 6px;border-radius:8px;font-weight:700;}
-.td-season.t2026{background:rgba(88,166,255,.15);color:var(--s2026);}
-.td-season.t2025{background:rgba(240,180,41,.15);color:var(--s2025);}
+.td-season{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 .td-partido{font-size:10px;color:var(--muted);text-transform:capitalize;}
 
 /* PAGE 4 MACHINES */
@@ -173,7 +162,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 .maq-kpi-value{font-family:'Space Mono',monospace;font-size:22px;font-weight:700;color:var(--accent);line-height:1;}
 .maq-kpi-sub{font-size:10px;color:var(--muted);margin-top:3px;}
 .maq-model-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px;}
-.maq-model-pill{font-family:'Space Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(88,166,255,.12);color:var(--s2026);border:1px solid rgba(88,166,255,.25);}
+.maq-model-pill{font-family:'Space Mono',monospace;font-size:10px;padding:2px 8px;border-radius:10px;background:rgba(88,166,255,.12);color:#58a6ff;border:1px solid rgba(88,166,255,.25);}
 .maq-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border);}
 .maq-grid-full{grid-column:1/-1;}
 .maq-panel{background:var(--surface);padding:14px 18px;}
@@ -190,9 +179,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 .maq-tag-vin{font-size:9px;color:var(--muted);}
 .maq-season-chips{display:flex;gap:3px;flex-wrap:wrap;}
 .maq-season-chip{font-size:8px;padding:1px 5px;border-radius:6px;font-family:'Space Mono',monospace;font-weight:700;}
-.maq-season-chip.t2026{background:rgba(88,166,255,.15);color:var(--s2026);}
-.maq-season-chip.t2025F{background:rgba(167,139,250,.15);color:var(--s2025F);}
-.maq-season-chip.t2025{background:rgba(240,180,41,.15);color:var(--s2025);}
+.maq-season-chip{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 
 /* PAGE 5 RENTABILIDAD */
 .page5-wrap{height:calc(100vh - 52px - 43px - 38px);overflow:auto;}
@@ -301,11 +288,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
   <div class="filter-chip" data-filter="Soja" onclick="setFilter('Soja')"><span class="dot" style="background:var(--soja)"></span>Soja</div>
   <div class="filter-chip" data-filter="Cebada" onclick="setFilter('Cebada')"><span class="dot" style="background:var(--cebada)"></span>Cebada</div>
   <div class="filter-sep"></div>
-  <div class="season-toggle">
-    <button class="season-btn active-2026" id="sbtn-2026" onclick="toggleSeason('2026')"><span class="sdot" style="background:var(--s2026)"></span>2026</button>
-    <button class="season-btn active-2025" id="sbtn-2025" onclick="toggleSeason('2025')"><span class="sdot" style="background:var(--s2025)"></span>2025</button>
-    <button class="season-btn active-2025F" id="sbtn-2025F" onclick="toggleSeason('2025F')"><span class="sdot" style="background:var(--s2025F)"></span>2025 Final</button>
-  </div>
+  <div class="season-toggle" id="season-toggle"></div>
   <span class="filter-info" id="filter-count"></span>
 </div>
 
@@ -318,29 +301,8 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 <div class="page active" id="page1">
   <div class="page1-grid">
     <div class="kpi-row">
-      <div class="kpi-main">
-        <div class="kpi-pair">
-          <div class="kpi-card s2026"><div class="kpi-season-tag t2026" id="tag-2026-area">2026</div><div class="kpi-label">Superficie</div><div class="kpi-value" id="kpi-area-2026">—<span class="kpi-unit">ha</span></div><div id="kpi-delta-area" class="kpi-delta neu">—</div></div>
-          <div class="kpi-card s2025"><div class="kpi-season-tag t2025" id="tag-2025-area">2025 Proy.</div><div class="kpi-label">Superficie</div><div class="kpi-value" id="kpi-area-2025">—<span class="kpi-unit">ha</span></div></div>
-        </div>
-        <div class="kpi-sep-v"></div>
-        <div class="kpi-pair">
-          <div class="kpi-card s2026"><div class="kpi-season-tag t2026" id="tag-2026-yield">2026</div><div class="kpi-label">Producción</div><div class="kpi-value" id="kpi-yield-2026">—<span class="kpi-unit">t</span></div><div id="kpi-delta-yield" class="kpi-delta neu">—</div></div>
-          <div class="kpi-card s2025"><div class="kpi-season-tag t2025" id="tag-2025-yield">2025 Proy.</div><div class="kpi-label">Producción</div><div class="kpi-value" id="kpi-yield-2025">—<span class="kpi-unit">t</span></div></div>
-        </div>
-        <div class="kpi-sep-v"></div>
-        <div class="kpi-pair">
-          <div class="kpi-card s2026"><div class="kpi-season-tag t2026" id="tag-2026-rend">2026</div><div class="kpi-label">Rendimiento</div><div class="kpi-value" id="kpi-rend-2026">—<span class="kpi-unit">t/ha</span></div><div id="kpi-delta-rend" class="kpi-delta neu">—</div></div>
-          <div class="kpi-card s2025"><div class="kpi-season-tag t2025" id="tag-2025-rend">2025 Proy.</div><div class="kpi-label">Rendimiento</div><div class="kpi-value" id="kpi-rend-2025">—<span class="kpi-unit">t/ha</span></div></div>
-        </div>
-      </div>
-      <div class="kpi-sub">
-        <div class="kpi-card s2025F" style="padding:7px 16px;"><div class="kpi-season-tag t2025F" style="font-size:8px;margin-bottom:2px;">2025 Final</div><div class="kpi-label">Superficie</div><div class="kpi-value" id="kpi-area-2025F" style="font-size:15px;">—<span class="kpi-unit">ha</span></div></div>
-        <div class="kpi-sep-v"></div>
-        <div class="kpi-card s2025F" style="padding:7px 16px;"><div class="kpi-season-tag t2025F" style="font-size:8px;margin-bottom:2px;">2025 Final</div><div class="kpi-label">Producción</div><div class="kpi-value" id="kpi-yield-2025F" style="font-size:15px;">—<span class="kpi-unit">t</span></div></div>
-        <div class="kpi-sep-v"></div>
-        <div class="kpi-card s2025F" style="padding:7px 16px;"><div class="kpi-season-tag t2025F" style="font-size:8px;margin-bottom:2px;">2025 Final</div><div class="kpi-label">Rendimiento</div><div class="kpi-value" id="kpi-rend-2025F" style="font-size:15px;">—<span class="kpi-unit">t/ha</span></div></div>
-      </div>
+      <div class="kpi-main" id="kpi-main"></div>
+      <div class="kpi-sub" id="kpi-sub"></div>
     </div>
     <div style="grid-column:1/-1;display:grid;grid-template-columns:300px 1fr 1fr;height:100%;overflow:hidden;gap:1px;background:var(--border);">
       <!-- COL 1: ADR map -->
@@ -377,13 +339,13 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
     <div class="p2-grid">
       <div class="chart-panel">
         <div class="chart-title">Rendimiento por Partido
-          <div class="chart-legend"><div class="cl-item"><div class="cl-dot" style="background:#58a6ff"></div>2026</div><div class="cl-item"><div class="cl-dot" style="background:#f0b429"></div>2025</div></div>
+          <div class="chart-legend js-legend"></div>
         </div>
         <div class="chart-wrap"><canvas id="rendPartidoChart"></canvas></div>
       </div>
       <div class="chart-panel">
         <div class="chart-title">Área por Partido (ha)
-          <div class="chart-legend"><div class="cl-item"><div class="cl-dot" style="background:#58a6ff"></div>2026</div><div class="cl-item"><div class="cl-dot" style="background:#f0b429"></div>2025</div></div>
+          <div class="chart-legend js-legend"></div>
         </div>
         <div class="chart-wrap"><canvas id="areaPartidoChart"></canvas></div>
       </div>
@@ -397,7 +359,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
       </div>
       <div class="chart-panel p2-full">
         <div class="chart-title">Rendimiento por Productor (productores en ambas temporadas)
-          <div class="chart-legend"><div class="cl-item"><div class="cl-dot" style="background:#58a6ff"></div>2026</div><div class="cl-item"><div class="cl-dot" style="background:#f0b429"></div>2025</div></div>
+          <div class="chart-legend js-legend"></div>
         </div>
         <div class="chart-wrap-lg"><canvas id="orgRendChart"></canvas></div>
       </div>
@@ -586,12 +548,35 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 </div>
 
 <script>
+// ════════════════════════════════════════════════════════════════════════════
+// CAMPAÑAS
+// ─────────────────────────────────────────────────────────────────────────
+// Para rotar de campaña editá SOLO este bloque. El resto del dashboard
+// (KPIs, botones, colores, comparaciones, gráficos) se arma a partir de acá.
+//
+//   label  → debe coincidir con el año que lleva el nombre del .geojson
+//            en data/  (interseccion2027.geojson → '2027')
+//   titulo → lo que se lee en pantalla
+//   color  → color de la temporada en todo el dashboard
+//
+// 'actual' es la campaña en curso; 'comparativo' es contra la que se calculan
+// los deltas; 'cerradas' son campañas terminadas, se muestran sin delta.
+// ════════════════════════════════════════════════════════════════════════════
+const CAMPANAS = {
+  actual:      { label: '2026',  titulo: '2026',        color: '#58a6ff' },
+  comparativo: { label: '2025',  titulo: '2025 Proy.',  color: '#f0b429' },
+  cerradas: [
+    { label: '2025F', titulo: '2025 Final', color: '#a78bfa' },
+  ],
+};
+
 // ── DATA LOADING ────────────────────────────────────────────────────────────
-const SEASONS = [
-  { label: '2026' },
-  { label: '2025F' },
-  { label: '2025' },
-];
+const ACTUAL = CAMPANAS.actual, COMPARATIVO = CAMPANAS.comparativo;
+const CERRADAS = CAMPANAS.cerradas;
+const SEASONS = [ACTUAL, COMPARATIVO, ...CERRADAS];
+const CAMPANA_POR_LABEL = Object.fromEntries(SEASONS.map(s => [s.label, s]));
+const colorDe = label => (CAMPANA_POR_LABEL[label] || {}).color || '#64748b';
+const tituloDe = label => (CAMPANA_POR_LABEL[label] || {}).titulo || label;
 
 async function loadData() {
   const bar = document.getElementById('loading-bar');
@@ -657,7 +642,7 @@ function renderADRMap() {
 }
 
 const CROP_COLORS = {'Girasol':'#f0b429','Maiz':'#e85d04','Trigo':'#9ef0f0','Soja':'#4ade80','Cebada':'#c084fc','Avena':'#fb923c','Canola':'#34d399','OTROS':'#64748b'};
-const SEASON_COLORS = {'2026':'#58a6ff','2025F':'#a78bfa','2025':'#f0b429'};
+const SEASON_COLORS = Object.fromEntries(SEASONS.map(s => [s.label, s.color]));
 
 // ════════════════════════════════════════════════════════════════════════════
 // PARÁMETROS ECONÓMICOS POR PARTIDO Y CULTIVO
@@ -858,21 +843,102 @@ window.addEventListener('DOMContentLoaded', async () => {
 
   document.getElementById('loading-screen').classList.add('hidden');
   buildPartidoBar();
+  buildSeasonToggle();
+  buildKPIs();
+  buildLegends();
   renderADRMap();
-  // Set date labels on KPI tags
-  ['area','yield','rend'].forEach(m => {
-    const t26 = document.getElementById(`tag-2026-${m}`);
-    const t25 = document.getElementById(`tag-2025-${m}`);
-    if(t26) t26.textContent = `2026 · ${TODAY_LABEL}`;
-    if(t25) t25.textContent = `2025 · ${TODAY_LABEL}`;
-  });
-  // Force season buttons to active state
-  SEASONS.forEach(s => {
-    const btn = document.getElementById('sbtn-'+s.label);
-    if(btn) btn.className = `season-btn active-${s.label}`;
-  });
   renderAll();
 });
+
+// ── ARMADO DINÁMICO SEGÚN CAMPANAS ──────────────────────────────────────────
+// Leyendas "● actual  ● comparativo" de la página de Comparación.
+function buildLegends() {
+  document.querySelectorAll('.js-legend').forEach(leg => {
+    leg.innerHTML = '';
+    [ACTUAL, COMPARATIVO].forEach(camp => {
+      const item = document.createElement('div');
+      item.className = 'cl-item';
+      const dot = document.createElement('div');
+      dot.className = 'cl-dot';
+      dot.style.background = camp.color;
+      item.appendChild(dot);
+      item.appendChild(document.createTextNode(camp.titulo));
+      leg.appendChild(item);
+    });
+  });
+}
+
+function buildSeasonToggle() {
+  const bar = document.getElementById('season-toggle');
+  bar.innerHTML = '';
+  SEASONS.forEach(s => {
+    const btn = document.createElement('button');
+    btn.className = 'season-btn on';
+    btn.id = 'sbtn-' + s.label;
+    btn.style.cssText = `border-color:${s.color};background:${s.color}1f;color:${s.color}`;
+    btn.onclick = () => toggleSeason(s.label);
+    const dot = document.createElement('span');
+    dot.className = 'sdot';
+    dot.style.background = s.color;
+    btn.appendChild(dot);
+    btn.appendChild(document.createTextNode(s.titulo));
+    bar.appendChild(btn);
+  });
+}
+
+// Tarjeta de KPI. `conDelta` agrega el recuadro de variación vs el comparativo.
+function kpiCard(camp, metrica, etiqueta, unidad, {conDelta = false, chica = false, conFecha = false} = {}) {
+  const card = document.createElement('div');
+  card.className = 'kpi-card';
+  card.style.setProperty('--c', camp.color);
+  if (chica) card.style.padding = '7px 16px';
+  const tag = document.createElement('div');
+  tag.className = 'kpi-season-tag';
+  if (chica) { tag.style.fontSize = '8px'; tag.style.marginBottom = '2px'; }
+  tag.textContent = conFecha ? `${camp.titulo} · ${TODAY_LABEL}` : camp.titulo;
+  const lbl = document.createElement('div');
+  lbl.className = 'kpi-label'; lbl.textContent = etiqueta;
+  const val = document.createElement('div');
+  val.className = 'kpi-value';
+  val.id = `kpi-${metrica}-${camp.label}`;
+  if (chica) val.style.fontSize = '15px';
+  val.innerHTML = `—<span class="kpi-unit">${unidad}</span>`;
+  card.append(tag, lbl, val);
+  if (conDelta) {
+    const d = document.createElement('div');
+    d.id = `kpi-delta-${metrica}`; d.className = 'kpi-delta neu'; d.textContent = '—';
+    card.appendChild(d);
+  }
+  return card;
+}
+
+const METRICAS = [
+  {clave:'area',  etiqueta:'Superficie',  unidad:'ha'},
+  {clave:'yield', etiqueta:'Producción',  unidad:'t'},
+  {clave:'rend',  etiqueta:'Rendimiento', unidad:'t/ha'},
+];
+
+function buildKPIs() {
+  const main = document.getElementById('kpi-main');
+  const sub  = document.getElementById('kpi-sub');
+  main.innerHTML = ''; sub.innerHTML = '';
+  METRICAS.forEach((m, i) => {
+    if (i > 0) main.appendChild(Object.assign(document.createElement('div'), {className:'kpi-sep-v'}));
+    const par = document.createElement('div');
+    par.className = 'kpi-pair';
+    par.appendChild(kpiCard(ACTUAL, m.clave, m.etiqueta, m.unidad, {conDelta:true, conFecha:true}));
+    par.appendChild(kpiCard(COMPARATIVO, m.clave, m.etiqueta, m.unidad, {conFecha:true}));
+    main.appendChild(par);
+  });
+  // Campañas cerradas: una tira de tarjetas chicas, sin delta.
+  CERRADAS.forEach((camp, i) => {
+    if (i > 0) sub.appendChild(Object.assign(document.createElement('div'), {className:'kpi-sep-v'}));
+    METRICAS.forEach((m, j) => {
+      if (j > 0) sub.appendChild(Object.assign(document.createElement('div'), {className:'kpi-sep-v'}));
+      sub.appendChild(kpiCard(camp, m.clave, m.etiqueta, m.unidad, {chica:true}));
+    });
+  });
+}
 
 function buildPartidoBar() {
   const bar = document.getElementById('partido-bar');
@@ -931,17 +997,16 @@ function renderAll() {
   });
   const stats = {};
   SEASONS.forEach(s => { stats[s.label] = calcStats(filtered[s.label]); });
-  const s26 = stats['2026'] || calcStats([]);
-  const s25F = stats['2025F'] || calcStats([]);
-  const s25 = stats['2025'] || calcStats([]);
+  const sAct = stats[ACTUAL.label] || calcStats([]);
+  const sCmp = stats[COMPARATIVO.label] || calcStats([]);
   const statsAll = calcStats(active);
 
-  updateKPIs(s26, s25F, s25);
+  updateKPIs(stats);
   renderDonut(statsAll);
-  renderCropCompare(s26, s25);
-  renderPartidoCompare(s26, s25);
+  renderCropCompare(sAct, sCmp);
+  renderPartidoCompare(sAct, sCmp);
   updateMap(active);
-  renderCharts(s26, s25F, s25);
+  renderCharts(sAct, sCmp);
   renderTable(active);
   document.getElementById('filter-count').textContent = `${active.length} lotes · ${Object.keys(statsAll.byOrg).length} productores`;
   if(document.getElementById('page4').classList.contains('active')) renderMachines();
@@ -970,29 +1035,39 @@ function todayLabel() {
 const TODAY_LABEL = todayLabel();
 function fmtN(n){return n.toLocaleString('es-AR',{maximumFractionDigits:1});}
 function makeDelta(a,b,id){
-  const el=document.getElementById(id); if(!el||!b) return;
+  const el=document.getElementById(id); if(!el) return;
+  // Sin datos del comparativo no hay variación posible: lo decimos en vez de
+  // dejar el valor anterior o mostrar un +100% falso.
+  if(!b){
+    el.className='kpi-delta neu';
+    el.textContent='sin base';
+    el.title=`No hay datos de ${COMPARATIVO.titulo} para este período`;
+    return;
+  }
+  el.title='';
   const d=((a-b)/b*100).toFixed(1);
   const cls=d>0?'up':d<0?'dn':'neu';
   const sign=d>0?'▲':d<0?'▼':'—';
   el.className=`kpi-delta ${cls}`;
   el.textContent=`${sign} ${Math.abs(d)}%`;
 }
-function updateKPIs(s26,s25F,s25){
-  const r26=s26.totalArea>0?s26.totalYield/s26.totalArea:0;
-  const r25F=s25F.totalArea>0?s25F.totalYield/s25F.totalArea:0;
-  const r25=s25.totalArea>0?s25.totalYield/s25.totalArea:0;
-  document.getElementById('kpi-area-2026').innerHTML=fmtN(s26.totalArea)+'<span class="kpi-unit">ha</span>';
-  document.getElementById('kpi-area-2025F').innerHTML=fmtN(s25F.totalArea)+'<span class="kpi-unit">ha</span>';
-  document.getElementById('kpi-area-2025').innerHTML=fmtN(s25.totalArea)+'<span class="kpi-unit">ha</span>';
-  document.getElementById('kpi-yield-2026').innerHTML=fmtN(s26.totalYield)+'<span class="kpi-unit">t</span>';
-  document.getElementById('kpi-yield-2025F').innerHTML=fmtN(s25F.totalYield)+'<span class="kpi-unit">t</span>';
-  document.getElementById('kpi-yield-2025').innerHTML=fmtN(s25.totalYield)+'<span class="kpi-unit">t</span>';
-  document.getElementById('kpi-rend-2026').innerHTML=r26.toFixed(2).replace('.',',')+'<span class="kpi-unit">t/ha</span>';
-  document.getElementById('kpi-rend-2025F').innerHTML=r25F.toFixed(2).replace('.',',')+'<span class="kpi-unit">t/ha</span>';
-  document.getElementById('kpi-rend-2025').innerHTML=r25.toFixed(2).replace('.',',')+'<span class="kpi-unit">t/ha</span>';
-  makeDelta(s26.totalArea,s25.totalArea,'kpi-delta-area');
-  makeDelta(s26.totalYield,s25.totalYield,'kpi-delta-yield');
-  makeDelta(r26,r25,'kpi-delta-rend');
+const rindeDe = s => s.totalArea > 0 ? s.totalYield/s.totalArea : 0;
+function updateKPIs(stats){
+  const set = (metrica, label, texto, unidad) => {
+    const el = document.getElementById(`kpi-${metrica}-${label}`);
+    if (el) el.innerHTML = texto + `<span class="kpi-unit">${unidad}</span>`;
+  };
+  SEASONS.forEach(camp => {
+    const s = stats[camp.label] || calcStats([]);
+    set('area',  camp.label, fmtN(s.totalArea), 'ha');
+    set('yield', camp.label, fmtN(s.totalYield), 't');
+    set('rend',  camp.label, rindeDe(s).toFixed(2).replace('.',','), 't/ha');
+  });
+  const sAct = stats[ACTUAL.label] || calcStats([]);
+  const sCmp = stats[COMPARATIVO.label] || calcStats([]);
+  makeDelta(sAct.totalArea,  sCmp.totalArea,  'kpi-delta-area');
+  makeDelta(sAct.totalYield, sCmp.totalYield, 'kpi-delta-yield');
+  makeDelta(rindeDe(sAct),   rindeDe(sCmp),   'kpi-delta-rend');
 }
 
 // ── DONUT ───────────────────────────────────────────────────────────────────
@@ -1022,8 +1097,8 @@ function renderCropCompare(s26,s25){
     el.innerHTML+=`<div class="crop-compare-item">
       <div class="cci-header"><div class="cci-dot" style="background:${color}"></div><div class="cci-name">${crop}</div></div>
       <div class="cci-bars">
-        <div class="cci-bar-row"><span class="cci-bar-lbl t2026">2026 · ${v26.area.toFixed(0)}ha · ${r26}t/ha</span><div class="cci-bar-bg"><div class="cci-bar-fill" style="width:${p26}%;background:var(--s2026)"></div></div></div>
-        <div class="cci-bar-row"><span class="cci-bar-lbl t2025">2025 · ${v25.area.toFixed(0)}ha · ${r25}t/ha</span><div class="cci-bar-bg"><div class="cci-bar-fill" style="width:${p25}%;background:var(--s2025)"></div></div></div>
+        <div class="cci-bar-row"><span class="cci-bar-lbl" style="color:${ACTUAL.color}">${ACTUAL.titulo} · ${v26.area.toFixed(0)}ha · ${r26}t/ha</span><div class="cci-bar-bg"><div class="cci-bar-fill" style="width:${p26}%;background:${ACTUAL.color}"></div></div></div>
+        <div class="cci-bar-row"><span class="cci-bar-lbl" style="color:${COMPARATIVO.color}">${COMPARATIVO.titulo} · ${v25.area.toFixed(0)}ha · ${r25}t/ha</span><div class="cci-bar-bg"><div class="cci-bar-fill" style="width:${p25}%;background:${COMPARATIVO.color}"></div></div></div>
       </div></div>`;
   });
 }
@@ -1044,8 +1119,8 @@ function renderPartidoCompare(s26,s25){
     el.innerHTML+=`<div class="partido-row" onclick="setPartido('${p===partidoFilter?'all':p}')">
       <div class="partido-name">${label}</div>
       <div class="partido-bars">
-        <div class="pb-row"><div class="pb-bg"><div class="pb-fill" style="width:${pct26}%;background:var(--s2026)"></div></div><span class="pb-val t2026">${r26.toFixed(2)} t/ha</span></div>
-        <div class="pb-row"><div class="pb-bg"><div class="pb-fill" style="width:${pct25}%;background:var(--s2025)"></div></div><span class="pb-val t2025">${r25.toFixed(2)} t/ha</span></div>
+        <div class="pb-row"><div class="pb-bg"><div class="pb-fill" style="width:${pct26}%;background:${ACTUAL.color}"></div></div><span class="pb-val" style="color:${ACTUAL.color}">${r26.toFixed(2)} t/ha</span></div>
+        <div class="pb-row"><div class="pb-bg"><div class="pb-fill" style="width:${pct25}%;background:${COMPARATIVO.color}"></div></div><span class="pb-val" style="color:${COMPARATIVO.color}">${r25.toFixed(2)} t/ha</span></div>
       </div></div>`;
   });
 }
@@ -1088,12 +1163,12 @@ const chartDefaults={responsive:true,maintainAspectRatio:false,plugins:{legend:{
 
 function makeBarDatasets(labels,s26obj,s25obj,keyFn){
   return [
-    {label:'2026',data:labels.map(l=>{const v=s26obj[l];return v?+(keyFn(v)).toFixed(2):0;}),backgroundColor:'rgba(88,166,255,.8)',borderRadius:3},
-    {label:'2025',data:labels.map(l=>{const v=s25obj[l];return v?+(keyFn(v)).toFixed(2):0;}),backgroundColor:'rgba(240,180,41,.8)',borderRadius:3},
+    {label:ACTUAL.titulo,data:labels.map(l=>{const v=s26obj[l];return v?+(keyFn(v)).toFixed(2):0;}),backgroundColor:ACTUAL.color+'cc',borderRadius:3},
+    {label:COMPARATIVO.titulo,data:labels.map(l=>{const v=s25obj[l];return v?+(keyFn(v)).toFixed(2):0;}),backgroundColor:COMPARATIVO.color+'cc',borderRadius:3},
   ];
 }
 
-function renderCharts(s26,s25F,s25){
+function renderCharts(s26,s25){
   const partidos=ALL_PARTIDOS.filter(p=>s26.byPartido[p]||s25.byPartido[p]);
   const crops=[...new Set([...Object.keys(s26.byCrop),...Object.keys(s25.byCrop)])].sort((a,b)=>(s26.byCrop[b]?.area||0)-(s26.byCrop[a]?.area||0));
   const fmtP=p=>fmtPartido(p);
@@ -1140,9 +1215,9 @@ function renderTable(active){
   const rows=data.sort((a,b)=>a.file!==b.file?a.file<b.file?-1:1:a.partido.localeCompare(b.partido)||b.area-a.area).map(d=>{
     const color=CROP_COLORS[d.crop]||'#64748b';
     const rend=d.area>0?(d.yt/d.area).toFixed(2):'—';
-    const sc=d.file==='2026'?'t2026':d.file==='2025F'?'t2025F':'t2025';
+    
     return `<tr>
-      <td><span class="td-season ${sc}">${d.file}</span></td>
+      <td><span class="td-season" style="--c:${colorDe(d.file)}">${tituloDe(d.file)}</span></td>
       <td class="td-partido">${fmtPartido(d.partido)}</td>
       <td>${d.org}</td>
       <td><span class="td-crop"><span class="td-dot" style="background:${color}"></span>${d.crop}</span></td>
@@ -1169,7 +1244,7 @@ function showPage(n){
     SEASONS.forEach(s=>{
       filtered[s.label]=ALL_FIELDS.filter(d=>d.file===s.label&&(cropFilter==='all'||d.crop===cropFilter)&&(partidoFilter==='all'||d.partido===partidoFilter));
     });
-    setTimeout(()=>renderCharts(calcStats(filtered['2026']||[]),calcStats(filtered['2025F']||[]),calcStats(filtered['2025']||[])),50);
+    setTimeout(()=>renderCharts(calcStats(filtered[ACTUAL.label]||[]),calcStats(filtered[COMPARATIVO.label]||[])),50);
   }
   if(n===4) setTimeout(()=>renderMachines(),50);
   if(n===5) setTimeout(()=>{ applyRentPreset(); updateRentabilidad(); },50);
@@ -1277,7 +1352,7 @@ function renderMachines(){
   // Chart 3: Ha per machine per season (top 12 by area)
   const top12=machines.slice(0,12);
   const machineLabels=top12.map(m=>m.model+(m.vin!=='—'?` (${m.vin.slice(-4)})`:''));
-  const seasonColors={'2026':'rgba(88,166,255,.75)','2025F':'rgba(167,139,250,.75)','2025':'rgba(240,180,41,.75)'};
+  const seasonColors=Object.fromEntries(SEASONS.map(s=>[s.label,s.color+'bf']));
   const seasonDatasets=SEASONS.map(s=>{
     const vals=top12.map(m=>{
       const rows=active.filter(d=>d.mvin===m.vin&&d.file===s.label);
@@ -1298,7 +1373,7 @@ function renderMachines(){
   tbody.innerHTML=machines.map(m=>{
     const rend=m.area>0?(m.yt/m.area).toFixed(2):'—';
     const mo=m.moCount>0?(m.moSum/m.moCount).toFixed(1):'—';
-    const seasonChips=[...m.seasons].map(s=>`<span class="maq-season-chip t${s.replace(' ','')}">${s}</span>`).join('');
+    const seasonChips=[...m.seasons].map(s=>`<span class="maq-season-chip" style="--c:${colorDe(s)}">${tituloDe(s)}</span>`).join('');
     const crops=[...m.crops].filter(c=>c&&c!=='—').join(', ')||'—';
     const orgsCount=m.orgs.size;
     return `<tr>
@@ -1373,13 +1448,13 @@ function renderRentabilidad(){
 
   // Season tags
   const seasonDefs = [
-    {key:'2026',  label:'2026',       cls:'t2026',  title:'Campaña actual'},
-    {key:'2025F', label:'2025 Final', cls:'t2025F', title:'Campaña anterior — datos cerrados'},
-    {key:'2025',  label:'2025 equiv', cls:'t2025',  title:'Mismo período del año anterior'},
+    {key:ACTUAL.label,      label:ACTUAL.titulo,      title:'Campaña actual'},
+    ...CERRADAS.map(c=>({key:c.key||c.label, label:c.titulo, title:'Campaña cerrada'})),
+    {key:COMPARATIVO.label, label:COMPARATIVO.titulo, title:'Mismo período del año anterior'},
   ];
   document.getElementById('rent-season-tags').innerHTML = seasonDefs.map(s =>
     seasonVis[s.key]
-      ? `<span class="kpi-season-tag ${s.cls}" title="${s.title}" style="font-size:9px;cursor:default;">${s.label}</span>`
+      ? `<span class="kpi-season-tag" style="--c:${colorDe(s.key)};font-size:9px;cursor:default;" title="${s.title}">${s.label}</span>`
       : `<span style="font-size:9px;font-family:'Space Mono',monospace;padding:2px 6px;border-radius:8px;background:rgba(139,148,158,.08);color:rgba(139,148,158,.35);text-decoration:line-through;cursor:default;" title="Desactivada">${s.label}</span>`
   ).join('');
 
@@ -1594,9 +1669,9 @@ function renderRentabilidad(){
       const ld   = lr - umbral;
       const lres = d.yt * neto - d.area * costo;
       const lover= lr >= umbral;
-      const sc   = d.file==='2026'?'t2026':d.file==='2025F'?'t2025F':'t2025';
+      
       html += `<tr class="rent-lote-row" data-org="${idx}">
-        <td><span style="color:var(--muted);margin-right:6px;">└</span><span class="td-season ${sc}">${d.file}</span>
+        <td><span style="color:var(--muted);margin-right:6px;">└</span><span class="td-season" style="--c:${colorDe(d.file)}">${tituloDe(d.file)}</span>
           <span style="margin-left:6px;color:var(--muted);font-size:9px;">${fmtPartido(d.partido)}</span></td>
         <td style="color:var(--muted);font-size:9px;">lote individual</td>
         <td style="text-align:right">${d.area.toFixed(1)} ha</td>
@@ -1624,7 +1699,7 @@ function setPartido(p){
 }
 function toggleSeason(s){
   seasonVis[s]=!seasonVis[s];
-  document.getElementById('sbtn-'+s).classList.toggle('active-'+s,seasonVis[s]);
+  document.getElementById('sbtn-'+s).classList.toggle('on',seasonVis[s]);
   renderAll();
 }
 

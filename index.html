@@ -999,7 +999,10 @@ function kpiCard(camp, metrica, etiqueta, unidad, {conDelta = false, chica = fal
   const tag = document.createElement('div');
   tag.className = 'kpi-season-tag';
   if (chica) { tag.style.fontSize = '8px'; tag.style.marginBottom = '2px'; }
-  tag.textContent = conFecha ? `${camp.titulo} · ${TODAY_LABEL}` : camp.titulo;
+  // 'acumulado' marca que la cifra es un total que sigue creciendo, a
+  // diferencia de las campanas cerradas. No afirma ninguna ventana de
+  // fechas: el dashboard no guarda fechas y no podria sostenerla.
+  tag.textContent = conFecha ? `${camp.titulo} · acumulado` : camp.titulo;
   const lbl = document.createElement('div');
   lbl.className = 'kpi-label'; lbl.textContent = etiqueta;
   const val = document.createElement('div');
@@ -1130,13 +1133,6 @@ const PARTIDO_NAMES = {
 };
 function fmtPartido(p){ return PARTIDO_NAMES[p] || (p.charAt(0)+p.slice(1).toLowerCase()); }
 
-// Dynamic date label — "1 ene - 17 mar"
-function todayLabel() {
-  const hoy = new Date();
-  const meses = ['ene','feb','mar','abr','may','jun','jul','ago','sep','oct','nov','dic'];
-  return `1 ene – ${hoy.getDate()} ${meses[hoy.getMonth()]}`;
-}
-const TODAY_LABEL = todayLabel();
 function fmtN(n){return n.toLocaleString('es-AR',{maximumFractionDigits:1});}
 function makeDelta(a,b,id){
   const el=document.getElementById(id); if(!el) return;

@@ -8,7 +8,7 @@ Lee los archivos GeoJSON de la carpeta 'data' y genera un archivo
 Uso: python limpiar_geojson.py
 """
 
-import json, os, glob
+import json, os, glob, re
 
 def classify(name):
     if not name: return 'OTROS'
@@ -36,11 +36,15 @@ MAX_REND_HA = {
 }
 MIN_AREA_HA = 0.5   # lotes menores a esto son artefactos de medición
 
-SEASON_MAP = {
-    'interseccion2026.geojson': '2026',
-    'interseccion2025F.geojson': '2025F',
-    'interseccion2025.geojson': '2025',
-}
+# La campaña sale del nombre del archivo: interseccion2027.geojson -> '2027',
+# interseccion2026F.geojson -> '2026F'. La 'F' marca una campaña cerrada.
+SEASON_RE = re.compile(r'(\d{4})\s*(F?)', re.IGNORECASE)
+
+def season_label(nombre):
+    m = SEASON_RE.search(nombre.replace('.geojson', ''))
+    if not m:
+        return None
+    return m.group(1) + m.group(2).upper()
 
 carpeta = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 archivos = glob.glob(os.path.join(carpeta, '*.geojson'))
@@ -54,12 +58,11 @@ else:
 
     for archivo in sorted(archivos):
         nombre = os.path.basename(archivo)
-        label = SEASON_MAP.get(nombre)
+        label = season_label(nombre)
         if not label:
-            if '2026' in nombre: label = '2026'
-            elif '2025F' in nombre or '2025f' in nombre: label = '2025F'
-            elif '2025' in nombre: label = '2025'
-            else: label = nombre.replace('.geojson', '')
+            print(f"  ! {nombre}: no pude deducir la campaña del nombre, lo salteo.")
+            print(f"    Renombralo con el año, por ejemplo interseccion2027.geojson")
+            continue
 
         try:
             with open(archivo, encoding='utf-8') as f:

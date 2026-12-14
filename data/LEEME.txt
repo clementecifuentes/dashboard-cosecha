@@ -1,0 +1,54 @@
+CAPAS DE LA CARPETA data/
+=========================
+
+El nombre del archivo define la campana. limpiar_geojson.py saca el ano del
+nombre, asi que lo unico que importa es respetar como se llaman.
+
+ARCHIVO                        QUE VA ACA                              ESTADO
+-----------------------------  --------------------------------------  ----------
+interseccion2027.geojson       Campana en curso, desde dic 2026.       cargado *
+                               Es la que actualizas cada semana.
+
+interseccion2026.geojson       MISMA campana 2026 pero RECORTADA al    FALTA
+                               mismo punto que lleva la 2027.
+                               Arranca en dic 2025. Se reexporta
+                               cada semana junto con la 2027.
+
+interseccion2026F.geojson      Campana 2026 cerrada, el recorrido      cargado
+                               completo. No se toca mas.
+
+interseccion2025F.geojson      Campana 2025 cerrada. No se toca mas.   cargado
+
+
+* la 2027 que esta cargada la arme yo filtrando capa2027.geojson desde el
+  1-dic-2026. Noviembre quedo afuera a proposito: eran 23 lotes, 1444 ha,
+  78% maiz a 1,51 t/ha, cola de la campana 2026. Cuando la reexportes vos,
+  pisa el archivo y listo.
+
+
+MIENTRAS FALTE interseccion2026.geojson
+---------------------------------------
+El dashboard anda igual, pero los deltas de las tarjetas dicen "sin base"
+en vez de un porcentaje: no hay contra que comparar. Es a proposito, para
+no mostrar una variacion inventada.
+
+
+RUTINA SEMANAL
+--------------
+1. Exportar del Operations Center y pasar por QGIS las DOS capas:
+   la 2027 al dia, y la 2026 cortada en la misma fecha de campana.
+2. Dejarlas en data/ con los nombres de arriba (pisando las anteriores).
+3. python limpiar_geojson.py
+4. git add -A && git commit -m "Actualizo campos.json" && git push
+
+
+OJO
+---
+El recorte de la 2026 lo haces vos al exportar. El dashboard no tiene
+fechas, asi que no puede avisarte si quedo corrida: si una semana exportas
+la 2026 entera, el delta va a dar mal sin ningun aviso.
+
+Los .geojson no van al repositorio (pesan 80-115 MB). Solo se publica
+campos.json, que genera el script. Ver .gitignore.
+
+data/archivo/ guarda la campana 2025 proyectada, que ya no se muestra.

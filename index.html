@@ -564,7 +564,7 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
 // ════════════════════════════════════════════════════════════════════════════
 const CAMPANAS = {
   actual:      { label: '2027',  titulo: '2027',        color: '#58a6ff' },
-  comparativo: { label: '2026',  titulo: '2026 Proy.',  color: '#f0b429' },
+  comparativo: { label: '2026',  titulo: '2026 parcial', color: '#f0b429' },
   cerradas: [
     { label: '2026F', titulo: '2026 Final', color: '#a78bfa' },
     { label: '2025F', titulo: '2025 Final', color: '#6ee7b7' },
@@ -607,7 +607,9 @@ const ADR_PARTIDOS = [{"name": "Tandil", "coords": [[-36.9164, -59.2654], [-37.0
 function renderADRMap() {
   const svg = document.getElementById('adr-svg');
   if (!svg) return;
-  const W=270, H=210, PAD=12;
+  const W=270, H=210, PAD=10;
+
+  // ── Proyección ────────────────────────────────────────────────────────────
   let minLat=99,maxLat=-99,minLon=99,maxLon=-99;
   ADR_PARTIDOS.forEach(p=>p.coords.forEach(c=>{
     if(c[0]<minLat)minLat=c[0];if(c[0]>maxLat)maxLat=c[0];
@@ -618,27 +620,128 @@ function renderADRMap() {
   const offY=PAD+((H-PAD*2)-(maxLat-minLat)*scale)/2;
   const toX=lon=>offX+(lon-minLon)*scale;
   const toY=lat=>offY+(maxLat-lat)*scale;
-  const dataMap={'Tandil':'TANDIL','Necochea':'NECOCHEA','Lobería':'LOBERIA','Benito Juárez':'JUAREZ','Tres Arroyos':'TRESARROYOS','San Cayetano':'SANCAYETANO','Coronel Dorrego':'DORREGO','Ayacucho':'AYACUCHO'};
-  const dataPartidos=new Set(Object.values(dataMap));
-  let html='<defs><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="blur"/><feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
-  // Draw non-data partidos first (background)
+
+  // Los 10 partidos de la ADR. Chaves y Rauch faltaban acá y por eso
+  // quedaban dibujados como fondo gris pese a tener cosecha cargada.
+  const dataMap={'Tandil':'TANDIL','Necochea':'NECOCHEA','Lobería':'LOBERIA',
+    'Benito Juárez':'JUAREZ','Tres Arroyos':'TRESARROYOS','San Cayetano':'SANCAYETANO',
+    'Coronel Dorrego':'DORREGO','Ayacucho':'AYACUCHO','Rauch':'RAUCH',
+    'Adolfo Gonzales Chaves':'CHAVES'};
+
+  // Etiquetas explícitas: antes se cortaban solas con split(' ') y
+  // 'San Cayetano' terminaba mostrándose como 'San'.
+  const ETIQUETAS={
+    'Tandil':['Tandil'], 'Ayacucho':['Ayacucho'], 'Rauch':['Rauch'],
+    'Necochea':['Necochea'], 'Lobería':['Lobería'], 'Benito Juárez':['Juárez'],
+    'Tres Arroyos':['Tres','Arroyos'], 'San Cayetano':['San','Cayetano'],
+    'Coronel Dorrego':['Dorrego'], 'Adolfo Gonzales Chaves':['Chaves'],
+  };
+
+  const FS=7, LH=7.6, CW=FS*0.62;   // monospace: ancho ≈ 0.62 del tamaño
+
+  // ── Geometría auxiliar ────────────────────────────────────────────────────
+  const dentro=(x,y,pts)=>{
+    let d=false;
+    for(let i=0,j=pts.length-1;i<pts.length;j=i++){
+      const [xi,yi]=pts[i],[xj,yj]=pts[j];
+      if((yi>y)!==(yj>y) && x<(xj-xi)*(y-yi)/(yj-yi)+xi) d=!d;
+    }
+    return d;
+  };
+  const distSeg=(x,y,ax,ay,bx,by)=>{
+    const dx=bx-ax, dy=by-ay, l2=dx*dx+dy*dy;
+    let t = l2 ? ((x-ax)*dx+(y-ay)*dy)/l2 : 0;
+    t=Math.max(0,Math.min(1,t));
+    return Math.hypot(x-(ax+t*dx), y-(ay+t*dy));
+  };
+  const distBorde=(x,y,pts)=>{
+    let m=Infinity;
+    for(let i=0,j=pts.length-1;i<pts.length;j=i++)
+      m=Math.min(m,distSeg(x,y,pts[i][0],pts[i][1],pts[j][0],pts[j][1]));
+    return m;
+  };
+  // Punto interior más holgado: probamos una grilla y nos quedamos con el que
+  // esté más lejos de cualquier borde. En polígonos alargados o con forma de L
+  // cae mucho mejor que el centroide, que puede quedar fuera de la figura.
+  const poloInterior=pts=>{
+    let x0=Infinity,y0=Infinity,x1=-Infinity,y1=-Infinity;
+    pts.forEach(p=>{x0=Math.min(x0,p[0]);y0=Math.min(y0,p[1]);
+                    x1=Math.max(x1,p[0]);y1=Math.max(y1,p[1]);});
+    let mejor=null, mejorD=-1, n=18;
+    for(let i=0;i<=n;i++) for(let j=0;j<=n;j++){
+      const x=x0+(x1-x0)*i/n, y=y0+(y1-y0)*j/n;
+      if(!dentro(x,y,pts)) continue;
+      const d=distBorde(x,y,pts);
+      if(d>mejorD){mejorD=d; mejor=[x,y];}
+    }
+    if(mejor) return mejor;
+    return [(x0+x1)/2,(y0+y1)/2];   // polígono degenerado: al centro del bbox
+  };
+
+  // ── Polígonos ─────────────────────────────────────────────────────────────
+  let html='<defs><filter id="glow"><feGaussianBlur stdDeviation="1.5" result="blur"/>'
+         + '<feMerge><feMergeNode in="blur"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>';
+  const etiquetas=[];
   ADR_PARTIDOS.forEach(p=>{
-    const key=dataMap[p.name]||'';
-    if(dataPartidos.has(key)) return;
-    const pts=p.coords.map(c=>`${toX(c[1]).toFixed(1)},${toY(c[0]).toFixed(1)}`).join(' ');
-    html+=`<polygon points="${pts}" fill="rgba(88,166,255,0.05)" stroke="#21262d" stroke-width="0.8" stroke-linejoin="round"/>`;
+    const xy=p.coords.map(c=>[toX(c[1]),toY(c[0])]);
+    const pts=xy.map(c=>`${c[0].toFixed(1)},${c[1].toFixed(1)}`).join(' ');
+    const conDatos=!!dataMap[p.name];
+    html+=conDatos
+      ? `<polygon points="${pts}" fill="rgba(240,180,41,0.18)" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round" filter="url(#glow)"/>`
+      : `<polygon points="${pts}" fill="rgba(88,166,255,0.05)" stroke="#21262d" stroke-width="0.8" stroke-linejoin="round"/>`;
+    if(!conDatos) return;
+    const lineas=ETIQUETAS[p.name]||[p.name];
+    const [ax,ay]=poloInterior(xy);
+    const ancho=Math.max(...lineas.map(l=>l.length))*CW;
+    const alto=lineas.length*LH;
+    etiquetas.push({lineas, ax, ay, x:ax, y:ay, w:ancho, h:alto});
   });
-  // Draw data partidos on top
-  ADR_PARTIDOS.forEach(p=>{
-    const key=dataMap[p.name]||'';
-    if(!dataPartidos.has(key)) return;
-    const pts=p.coords.map(c=>`${toX(c[1]).toFixed(1)},${toY(c[0]).toFixed(1)}`).join(' ');
-    html+=`<polygon points="${pts}" fill="rgba(240,180,41,0.18)" stroke="#f0b429" stroke-width="1.5" stroke-linejoin="round" filter="url(#glow)"/>`;
-    const cx=p.coords.reduce((s,c)=>s+toX(c[1]),0)/p.coords.length;
-    const cy=p.coords.reduce((s,c)=>s+toY(c[0]),0)/p.coords.length;
-    const short=p.name.replace('Coronel ','').replace('Benito ','').split(' ')[0];
-    html+=`<text x="${cx.toFixed(1)}" y="${cy.toFixed(1)}" text-anchor="middle" dominant-baseline="middle" font-size="7" fill="#f0b429" font-family="monospace" font-weight="bold" opacity="0.95">${short}</text>`;
+
+  // ── Separación de etiquetas ───────────────────────────────────────────────
+  // Las cajas se empujan entre sí hasta dejar de superponerse. Sin esto los
+  // nombres de partidos vecinos se pisaban.
+  const SEP=1.4;
+  for(let iter=0; iter<140; iter++){
+    let movio=false;
+    for(let i=0;i<etiquetas.length;i++) for(let j=i+1;j<etiquetas.length;j++){
+      const a=etiquetas[i], b=etiquetas[j];
+      const solapX=(a.w+b.w)/2+SEP-Math.abs(a.x-b.x);
+      const solapY=(a.h+b.h)/2+SEP-Math.abs(a.y-b.y);
+      if(solapX<=0||solapY<=0) continue;
+      movio=true;
+      // Empujamos por el eje donde menos hay que correrlas.
+      if(solapY<solapX){
+        const d=(a.y<b.y?-1:1)*solapY/2;
+        a.y+=d; b.y-=d;
+      } else {
+        const d=(a.x<b.x?-1:1)*solapX/2;
+        a.x+=d; b.x-=d;
+      }
+    }
+    // Que no se escapen del recuadro.
+    etiquetas.forEach(e=>{
+      e.x=Math.max(e.w/2+2, Math.min(W-e.w/2-2, e.x));
+      e.y=Math.max(e.h/2+2, Math.min(H-e.h/2-2, e.y));
+    });
+    if(!movio) break;
+  }
+
+  // ── Texto ─────────────────────────────────────────────────────────────────
+  etiquetas.forEach(e=>{
+    // Si la etiqueta tuvo que alejarse bastante, una guía fina la vuelve a atar
+    // a su partido para que se entienda a cuál pertenece.
+    if(Math.hypot(e.x-e.ax, e.y-e.ay) > 7)
+      html+=`<line x1="${e.ax.toFixed(1)}" y1="${e.ay.toFixed(1)}" x2="${e.x.toFixed(1)}" y2="${e.y.toFixed(1)}" stroke="#f0b429" stroke-width="0.4" opacity="0.5"/>`;
+    const y0=e.y-(e.lineas.length-1)*LH/2;
+    const tspans=e.lineas.map((l,i)=>
+      `<tspan x="${e.x.toFixed(1)}" y="${(y0+i*LH).toFixed(1)}">${l}</tspan>`).join('');
+    // paint-order:stroke dibuja el contorno oscuro por detrás: hace legible el
+    // nombre aunque caiga sobre el relleno o sobre una guía.
+    html+=`<text text-anchor="middle" dominant-baseline="middle" font-size="${FS}" `
+       +  `font-family="monospace" font-weight="bold" fill="#f0b429" stroke="#0d1117" `
+       +  `stroke-width="2.4" stroke-linejoin="round" style="paint-order:stroke" opacity="0.97">${tspans}</text>`;
   });
+
   svg.innerHTML=html;
 }
 

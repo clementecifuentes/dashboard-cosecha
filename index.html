@@ -77,8 +77,8 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .kpi-season-tag{font-family:'Space Mono',monospace;font-size:9px;font-weight:700;padding:2px 6px;border-radius:8px;margin-bottom:4px;display:inline-block;}
 .kpi-season-tag{background:color-mix(in srgb, var(--c,var(--accent)) 15%, transparent);color:var(--c,var(--accent));}
 .kpi-label{font-size:9px;color:var(--muted);font-weight:700;letter-spacing:.8px;text-transform:uppercase;margin-bottom:3px;}
-.kpi-value{font-family:'Space Mono',monospace;font-size:20px;font-weight:700;color:var(--text);line-height:1;}
-.kpi-unit{font-size:10px;color:var(--muted);margin-left:2px;}
+.kpi-value{font-family:'Space Mono',monospace;font-size:clamp(18px,2.05vw,28px);font-weight:700;color:var(--text);line-height:1;}
+.kpi-unit{font-size:12px;color:var(--muted);margin-left:2px;}
 .kpi-delta{display:inline-flex;align-items:center;gap:3px;font-family:'Space Mono',monospace;font-size:10px;font-weight:700;padding:2px 6px;border-radius:8px;margin-top:3px;}
 .kpi-delta.up{background:rgba(63,185,80,.15);color:var(--green);}
 .kpi-delta.dn{background:rgba(248,81,73,.15);color:var(--red);}
@@ -111,7 +111,7 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .cci-name{font-size:12px;font-weight:700;flex:1;}
 .cci-bars{display:flex;flex-direction:column;gap:3px;}
 .cci-bar-row{display:flex;align-items:center;gap:6px;}
-.cci-bar-lbl{font-family:'Space Mono',monospace;font-size:9px;width:120px;flex-shrink:0;}
+.cci-bar-lbl{font-family:'Space Mono',monospace;font-size:9px;width:180px;flex-shrink:0;}
 .cci-bar-bg{flex:1;height:4px;background:var(--border);border-radius:2px;}
 .cci-bar-fill{height:100%;border-radius:2px;transition:width .5s;}
 
@@ -121,6 +121,13 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .partido-row:hover{opacity:.8;}
 .partido-name{font-size:11px;font-weight:700;width:95px;flex-shrink:0;text-transform:capitalize;}
 .partido-bars{flex:1;display:flex;flex-direction:column;gap:2px;}
+#adr-lista{flex:1;overflow-y:auto;display:flex;flex-direction:column;gap:5px;min-height:0;}
+.adr-fila{display:flex;align-items:center;gap:7px;font-size:10px;}
+.adr-nom{flex:0 0 86px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.adr-barra{flex:1;height:4px;background:var(--border);border-radius:2px;overflow:hidden;}
+.adr-barra i{display:block;height:100%;border-radius:2px;background:var(--accent);}
+.adr-ha{font-family:'Space Mono',monospace;font-size:9px;color:var(--text);flex:0 0 58px;text-align:right;}
+.adr-vacio{font-size:10px;color:var(--muted);padding:6px 0;}
 .pb-row{display:flex;align-items:center;gap:4px;}
 .pb-bg{flex:1;height:3px;background:var(--border);border-radius:2px;}
 .pb-fill{height:100%;border-radius:2px;}
@@ -308,7 +315,9 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
       <!-- COL 1: ADR map -->
       <div style="background:var(--surface);display:flex;flex-direction:column;padding:12px 14px 14px 14px;overflow:hidden;">
         <div class="panel-title" style="margin-bottom:6px;">🗺️ Zona de Responsabilidad</div>
-        <svg id="adr-svg" viewBox="0 0 270 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;flex:1;min-height:200px;display:block;border-radius:6px;background:#0d1117;max-height:calc(100% - 24px);"></svg>
+        <svg id="adr-svg" viewBox="0 0 270 210" xmlns="http://www.w3.org/2000/svg" style="width:100%;aspect-ratio:270/210;flex:0 0 auto;display:block;border-radius:6px;background:#0d1117;"></svg>
+        <div class="panel-title" style="margin:12px 0 6px;">📐 Hectáreas por partido</div>
+        <div id="adr-lista"></div>
       </div>
       <!-- COL 2: donut + por cultivo -->
       <div style="background:var(--surface);display:flex;flex-direction:column;overflow:hidden;">
@@ -1008,7 +1017,7 @@ function kpiCard(camp, metrica, etiqueta, unidad, {conDelta = false, chica = fal
   const val = document.createElement('div');
   val.className = 'kpi-value';
   val.id = `kpi-${metrica}-${camp.label}`;
-  if (chica) val.style.fontSize = '15px';
+  if (chica) val.style.fontSize = 'clamp(14px,1.5vw,20px)';
   val.innerHTML = `—<span class="kpi-unit">${unidad}</span>`;
   card.append(tag, lbl, val);
   if (conDelta) {
@@ -1110,6 +1119,7 @@ function renderAll() {
 
   updateKPIs(stats);
   renderDonut(statsAll);
+  renderADRLista(statsAll);
   renderCropCompare(sAct, sCmp);
   renderPartidoCompare(sAct, sCmp);
   updateMap(active);
@@ -1131,6 +1141,26 @@ const PARTIDO_NAMES = {
   'DORREGO': 'Dorrego',
   'AYACUCHO': 'Ayacucho',
 };
+function renderADRLista(stats) {
+  const cont = document.getElementById('adr-lista');
+  if (!cont) return;
+  const filas = Object.entries(stats.byPartido || {})
+    .map(([p, v]) => ({p, area: v.area}))
+    .filter(f => f.area > 0)
+    .sort((a, b) => b.area - a.area);
+  if (!filas.length) {
+    cont.innerHTML = '<div class="adr-vacio">Sin lotes con los filtros actuales</div>';
+    return;
+  }
+  const max = filas[0].area;
+  cont.innerHTML = filas.map(f => `
+    <div class="adr-fila" title="${fmtPartido(f.p)}: ${fmtN(f.area)} ha">
+      <span class="adr-nom">${fmtPartido(f.p)}</span>
+      <span class="adr-barra"><i style="width:${(f.area / max * 100).toFixed(1)}%"></i></span>
+      <span class="adr-ha">${fmtN(Math.round(f.area))}</span>
+    </div>`).join('');
+}
+
 function fmtPartido(p){ return PARTIDO_NAMES[p] || (p.charAt(0)+p.slice(1).toLowerCase()); }
 
 function fmtN(n){return n.toLocaleString('es-AR',{maximumFractionDigits:1});}

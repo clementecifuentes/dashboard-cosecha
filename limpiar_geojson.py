@@ -151,6 +151,17 @@ def season_label(nombre):
         return None
     return m.group(1) + m.group(2).upper()
 
+# Capas que el dashboard espera encontrar en data/. Sirve para avisar cuando
+# falta alguna: el script no puede deducirlo solo, porque deduce la campaña del
+# nombre de los archivos que SÍ están.
+# ACTUALIZAR al rotar de campaña, junto con el bloque CAMPANAS de index.html.
+CAPAS_ESPERADAS = {
+    '2027':  ('interseccion2027.geojson',  'campaña en curso, desde dic 2026'),
+    '2026':  ('interseccion2026.geojson',  'avance semanal de la 2026, recortado al mismo punto que la 2027'),
+    '2026F': ('interseccion2026F.geojson', 'campaña 2026 cerrada'),
+    '2025F': ('interseccion2025F.geojson', 'campaña 2025 cerrada'),
+}
+
 carpeta = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'data')
 archivos = glob.glob(os.path.join(carpeta, '*.geojson'))
 
@@ -160,6 +171,7 @@ if not archivos:
 else:
     print(f"Encontrados {len(archivos)} archivo(s):\n")
     all_fields = []
+    labels_cargados = set()
 
     for archivo in sorted(archivos):
         nombre = os.path.basename(archivo)
@@ -212,9 +224,24 @@ else:
                 # ────────────────────────────────────────────────────────────
 
                 all_fields.append(entry)
+            labels_cargados.add(label)
             print(f"  v {nombre} [{label}]: {len(features)} lotes, {size:.0f}KB")
         except Exception as e:
             print(f"  x Error en {nombre}: {e}")
+
+    # ── Capas que faltan ────────────────────────────────────────────────────
+    faltan = [(lbl, dat) for lbl, dat in CAPAS_ESPERADAS.items()
+              if lbl not in labels_cargados]
+    if faltan:
+        print("\n  ! FALTA(N) CAPA(S) QUE EL DASHBOARD ESPERA:")
+        for lbl, (arch, que_es) in faltan:
+            print(f"      data/{arch}")
+            print(f"        campaña {lbl} — {que_es}")
+        print("    No es un error: el dashboard anda igual, pero las tarjetas que")
+        print("    dependen de esa campaña van a decir \"sin base\" en vez de un")
+        print("    porcentaje, porque no hay contra que comparar.")
+        print("    El archivo lo generás vos exportando del Operations Center y")
+        print("    pasandolo por QGIS. Ver data/LEEME.txt.")
 
     output_path = os.path.join(carpeta, 'campos.json')
     with open(output_path, 'w', encoding='utf-8') as f:

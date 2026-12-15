@@ -55,6 +55,14 @@ las comparaciones: no hay que tocar nada más.
   misma `Area`, y reparte superficie y toneladas según lo que mide la
   geometría de cada pedazo, que sí está bien recortada. El rinde y la humedad
   no se tocan: son valores por hectárea. Avisa en pantalla con `[REPARTO]`.
+
+  Distinto es el lote que cruza de un partido de la ADR a uno de afuera: como
+  la capa se intersecta solo contra los 10 partidos de la ADR, el pedazo de
+  afuera no viene en el archivo. Queda una sola feature con la `Area` entera,
+  no hay ID repetido y el reparto ni lo ve. **Es a propósito: el criterio es
+  que si el lote toca la ADR, cuenta entero.** Son 96 lotes entre las cuatro
+  capas, que declaran 3.888,7 ha de las cuales 1.837,8 caen adentro —
+  alrededor del 1% de cada campaña.
 - **`data/campos.json`** — Lo que consume el dashboard. Es lo único que se publica.
 - **`data/LEEME.txt`** — Qué capa va en cada nombre de archivo.
 

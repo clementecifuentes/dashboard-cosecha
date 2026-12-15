@@ -48,6 +48,17 @@ El recorte de la 2026 lo haces vos al exportar. El dashboard no tiene
 fechas, asi que no puede avisarte si quedo corrida: si una semana exportas
 la 2026 entera, el delta va a dar mal sin ningun aviso.
 
+LOTES QUE SE VAN FUERA DE LA ADR
+--------------------------------
+Un lote que cruza de un partido de la ADR a uno de afuera queda con la
+superficie entera, porque el pedazo de afuera no viene en la capa. El
+criterio es ese: si toca la ADR, cuenta entero.
+
+Son 96 lotes entre las cuatro capas: declaran 3.888,7 ha y 1.837,8 caen
+adentro, mas o menos el 1% de cada campana. No es un error ni hace falta
+corregirlo.
+
+
 Los .geojson no van al repositorio (pesan 80-115 MB). Solo se publica
 campos.json, que genera el script. Ver .gitignore.
 

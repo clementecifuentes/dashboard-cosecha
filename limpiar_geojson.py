@@ -8,7 +8,7 @@ Lee los archivos GeoJSON de la carpeta 'data' y genera un archivo
 Uso: python limpiar_geojson.py
 """
 
-import json, os, glob, re, math
+import json, os, glob, re, math, datetime
 
 def classify(name):
     if not name: return 'OTROS'
@@ -172,6 +172,7 @@ else:
     print(f"Encontrados {len(archivos)} archivo(s):\n")
     all_fields = []
     labels_cargados = set()
+    ultima_por_capa = {}
 
     for archivo in sorted(archivos):
         nombre = os.path.basename(archivo)
@@ -224,6 +225,13 @@ else:
                 # ────────────────────────────────────────────────────────────
 
                 all_fields.append(entry)
+            # Hasta que fecha llega la capa. No se guarda en campos.json: va
+            # aparte, solo para que el header diga de cuando son los datos.
+            fechas = [(p0.get('End Date') or p0.get('Start Date') or '')[:10]
+                      for p0 in (f0.get('properties') or {} for f0 in features)]
+            fechas = [d for d in fechas if d]
+            if fechas:
+                ultima_por_capa[label] = max(fechas)
             labels_cargados.add(label)
             print(f"  v {nombre} [{label}]: {len(features)} lotes, {size:.0f}KB")
         except Exception as e:
@@ -249,5 +257,19 @@ else:
 
     size_final = os.path.getsize(output_path) / 1024
     print(f"\n  v campos.json generado: {len(all_fields)} lotes totales, {size_final:.0f}KB")
+
+    # ── Fecha de actualización ──────────────────────────────────────────────
+    # Archivo aparte para no tocarle la forma a campos.json, que es una lista
+    # plana. Si no está, el dashboard no muestra la fecha y sigue andando.
+    meta = {
+        'generado': datetime.datetime.now().strftime('%Y-%m-%dT%H:%M:%S'),
+        'datos_hasta': max(ultima_por_capa.values()) if ultima_por_capa else None,
+        'por_capa': ultima_por_capa,
+        'lotes': len(all_fields),
+    }
+    meta_path = os.path.join(carpeta, 'actualizado.json')
+    with open(meta_path, 'w', encoding='utf-8') as f:
+        json.dump(meta, f, ensure_ascii=False, indent=1)
+    print(f"  v actualizado.json: datos hasta {meta['datos_hasta']}")
     print("\nListo! Recarga el dashboard en el browser.")
     input("Presioná Enter para cerrar...")

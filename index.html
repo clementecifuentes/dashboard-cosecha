@@ -33,6 +33,8 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .logo-jd{color:#367c2b;} .logo-ceres{color:var(--accent);} .logo-rest{color:var(--text);}
 .header-divider{width:1px;height:24px;background:var(--border);}
 .header-subtitle{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.5px;}
+.header-updated{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;cursor:help;}
+.header-updated b{color:var(--text);font-weight:700;}
 .header-tabs{margin-left:auto;display:flex;gap:4px;}
 .tab-btn{padding:6px 14px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
 .tab-btn:hover{background:var(--surface2);color:var(--text);}
@@ -274,6 +276,8 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
   </div>
   <div class="header-divider"></div>
   <div class="header-subtitle">DASHBOARD COMPARATIVO · ADR · BUENOS AIRES</div>
+  <div class="header-divider"></div>
+  <div class="header-updated" id="header-updated"></div>
   <div class="header-tabs">
     <button class="tab-btn active" onclick="showPage(1)">📍 Mapa & Resumen</button>
     <button class="tab-btn" onclick="showPage(2)">📊 Comparación</button>
@@ -587,6 +591,42 @@ const SEASONS = [ACTUAL, COMPARATIVO, ...CERRADAS];
 const CAMPANA_POR_LABEL = Object.fromEntries(SEASONS.map(s => [s.label, s]));
 const colorDe = label => (CAMPANA_POR_LABEL[label] || {}).color || '#64748b';
 const tituloDe = label => (CAMPANA_POR_LABEL[label] || {}).titulo || label;
+
+// Fecha de actualización. Va en su propio archivo porque campos.json es una
+// lista plana y no le quiero cambiar la forma. Si falta, no se muestra nada
+// y el dashboard arranca igual.
+let META_ACTUALIZADO = null;
+
+async function renderActualizado() {
+  const el = document.getElementById('header-updated');
+  if (!el) return;
+  try {
+    let m = (typeof _INLINE_META !== 'undefined' && _INLINE_META) ? _INLINE_META : null;
+    if (!m) {
+      const res = await fetch('data/actualizado.json?v=' + Date.now());
+      if (!res.ok) return;
+      m = await res.json();
+    }
+    META_ACTUALIZADO = m;
+    const dmy = iso => {
+      if (!iso) return null;
+      const [a, me, d] = String(iso).slice(0, 10).split('-');
+      return d ? `${d}/${me}/${a}` : null;
+    };
+    const gen = dmy(m.generado);
+    if (!gen) return;
+    el.innerHTML = `Actualizado <b>${gen}</b>`;
+    const hasta = dmy(m.datos_hasta);
+    if (hasta) {
+      const porCapa = Object.entries(m.por_capa || {})
+        .sort((x, y) => y[0].localeCompare(x[0]))
+        .map(([c, f]) => `${tituloDe(c)}: hasta ${dmy(f)}`).join('\n');
+      el.title = `Cosecha cargada hasta el ${hasta}.\n\n${porCapa}`;
+    }
+  } catch (e) {
+    /* sin fecha, el dashboard anda igual */
+  }
+}
 
 async function loadData() {
   const bar = document.getElementById('loading-bar');
@@ -961,6 +1001,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   buildLegends();
   renderADRMap();
   renderAll();
+  renderActualizado();
 });
 
 // ── ARMADO DINÁMICO SEGÚN CAMPANAS ──────────────────────────────────────────
@@ -1844,7 +1885,8 @@ async function exportHTML() {
     let html = await res.text();
 
     // Serialize already-parsed data (no need to re-fetch GeoJSONs)
-    const dataScript = `\n<script>\nconst _INLINE_FIELDS = ${JSON.stringify(ALL_FIELDS)};\n<\/script>`;
+    const dataScript = `\n<script>\nconst _INLINE_FIELDS = ${JSON.stringify(ALL_FIELDS)};\n`
+      + `const _INLINE_META = ${JSON.stringify(META_ACTUALIZADO)};\n<\/script>`;
 
     // Inject data before closing head
     html = html.replace('</head>', dataScript + '\n</head>');

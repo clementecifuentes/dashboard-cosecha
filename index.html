@@ -35,8 +35,26 @@ body{background:var(--bg);color:var(--text);font-family:'Syne',sans-serif;min-he
 .header-subtitle{font-family:'Space Mono',monospace;font-size:11px;color:var(--muted);letter-spacing:.5px;}
 .header-updated{font-family:'Space Mono',monospace;font-size:10px;color:var(--muted);white-space:nowrap;cursor:help;}
 .header-updated b{color:var(--text);font-weight:700;}
-.header-tabs{margin-left:auto;display:flex;gap:4px;}
-.tab-btn{padding:6px 14px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
+.header-logo,.header-subtitle,.header-updated,.header-divider{flex:0 0 auto;}
+.header-tabs{margin-left:auto;display:flex;gap:4px;min-width:0;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none;}
+.header-tabs::-webkit-scrollbar{display:none;}
+/* Abajo de 1750px no entra todo. Se va primero el subtitulo. */
+@media (max-width:1750px){
+  .header-subtitle,.dv-sub{display:none;}
+  .tab-btn{padding:6px 11px;font-size:12.5px;}
+}
+@media (max-width:1400px){
+  /* Faltaban 29px para que entrara la ultima pestaña: salen de los margenes. */
+  .header{padding:0 14px;gap:12px;}
+  .header-tabs{gap:2px;}
+  .tab-btn{padding:6px 9px;font-size:12px;}
+}
+/* Ultimo recurso: se va la fecha y las pestañas scrollean solas. */
+@media (max-width:1120px){
+  .header-updated,.dv-upd{display:none;}
+}
+
+.tab-btn{white-space:nowrap;flex:0 0 auto;padding:6px 14px;border-radius:6px;border:1px solid transparent;background:transparent;color:var(--muted);font-family:'Syne',sans-serif;font-size:13px;font-weight:600;cursor:pointer;transition:all .15s;}
 .tab-btn:hover{background:var(--surface2);color:var(--text);}
 .tab-btn.active{background:var(--accent);color:#000;border-color:var(--accent);}
 
@@ -274,9 +292,9 @@ tbody td:first-child{font-family:'Syne',sans-serif;font-size:11px;font-weight:60
   <div class="header-logo">
     <span class="logo-jd">John Deere</span> <span class="logo-ceres">Ceres</span> <span class="logo-rest">Tolvas</span>
   </div>
-  <div class="header-divider"></div>
+  <div class="header-divider dv-sub"></div>
   <div class="header-subtitle">DASHBOARD COMPARATIVO · ADR · BUENOS AIRES</div>
-  <div class="header-divider"></div>
+  <div class="header-divider dv-upd"></div>
   <div class="header-updated" id="header-updated"></div>
   <div class="header-tabs">
     <button class="tab-btn active" onclick="showPage(1)">📍 Mapa & Resumen</button>
@@ -949,8 +967,8 @@ function applyRentPreset() {
   const partido = partidoFilter !== 'all' ? partidoFilter.toUpperCase() : 'DEFAULT';
   const cultivo = cropFilter    !== 'all' ? cropFilter                  : null;
 
-  // Ambos filtros en "Todos" → mostrar guiones en los inputs
   if (!cultivo && partidoFilter === 'all') {
+    // Ambos filtros en "Todos": no hay preset que aplique, se vacían.
     inputs.forEach(id => {
       const el = document.getElementById(id);
       el.type        = 'text';
@@ -958,21 +976,26 @@ function applyRentPreset() {
       el.placeholder = '————';
       el.style.color = 'var(--muted)';
     });
-    return;
+  } else {
+    // Al menos un filtro activo → restaurar inputs numéricos con preset
+    inputs.forEach(id => {
+      const el = document.getElementById(id);
+      el.type        = 'number';
+      el.placeholder = '';
+      el.style.color = '';
+    });
+    if (cultivo) {
+      const p = getRentPreset(partido, cultivo);
+      document.getElementById('ri-costo').value  = p.costo;
+      document.getElementById('ri-precio').value = p.precio;
+      document.getElementById('ri-desc').value   = p.desc;
+    }
   }
 
-  // Al menos un filtro activo → restaurar inputs numéricos con preset
-  inputs.forEach(id => {
-    const el = document.getElementById(id);
-    el.type        = 'number';
-    el.placeholder = '';
-    el.style.color = '';
-  });
-  if (!cultivo) return;   // solo partido definido pero sin cultivo: restaura tipo y sale
-  const p = getRentPreset(partido, cultivo);
-  document.getElementById('ri-costo').value  = p.costo;
-  document.getElementById('ri-precio').value = p.precio;
-  document.getElementById('ri-desc').value   = p.desc;
+  // Los dos valores de arriba no se refrescaban al cambiar de filtro: se
+  // cargaba el preset de Trigo y seguian mostrando el calculo anterior.
+  // Antes no se notaba porque mostraban siempre 280 y 2,32 del respaldo.
+  updateRentabilidad();
 }
 
 // ── STATE ───────────────────────────────────────────────────────────────────
@@ -1579,18 +1602,37 @@ function toggleRentOrg(idx){
 }
 
 function getRentParams(){
-  const costo  = parseFloat(document.getElementById('ri-costo').value)  || 650;
-  const precio = parseFloat(document.getElementById('ri-precio').value) || 320;
-  const desc   = parseFloat(document.getElementById('ri-desc').value)   || 40;
+  // Los 650/320/40 son un respaldo para que la cuenta no explote, no datos
+  // cargados. 'definido' dice si los tres campos tienen algo escrito: sin
+  // eso no se muestra ningun numero, porque seria inventado.
+  const crudo = id => (document.getElementById(id).value || '').trim();
+  const c = crudo('ri-costo'), p = crudo('ri-precio'), d = crudo('ri-desc');
+  const definido = c !== '' && p !== '' && d !== '';
+  const costo  = parseFloat(c) || 650;
+  const precio = parseFloat(p) || 320;
+  const desc   = parseFloat(d) || 40;
   const neto   = precio - desc;
   const umbral = neto > 0 ? costo / neto : 0;
-  return {costo, precio, desc, neto, umbral};
+  return {costo, precio, desc, neto, umbral, definido};
 }
 
 function updateRentabilidad(){
-  const {neto, umbral} = getRentParams();
-  document.getElementById('ri-neto').innerHTML   = neto.toFixed(0) + ' <span style="font-size:12px;color:var(--muted);">USD/tn</span>';
-  document.getElementById('ri-umbral').innerHTML = umbral.toFixed(2) + ' <span style="font-size:12px;color:var(--muted);">t/ha</span>';
+  const {neto, umbral, definido} = getRentParams();
+  const elNeto   = document.getElementById('ri-neto');
+  const elUmbral = document.getElementById('ri-umbral');
+  if (!definido) {
+    // Con los campos en blanco mostraba 280 USD/tn y 2,32 t/ha salidos del
+    // respaldo interno, como si fueran datos. Ahora dice que no hay.
+    const guion = '<span style="color:var(--muted);">—</span>';
+    elNeto.innerHTML   = guion;
+    elUmbral.innerHTML = guion;
+    elNeto.title = elUmbral.title =
+      'Elegí un partido o un cultivo, o cargá los tres valores a mano.';
+  } else {
+    elNeto.innerHTML   = neto.toFixed(0) + ' <span style="font-size:12px;color:var(--muted);">USD/tn</span>';
+    elUmbral.innerHTML = umbral.toFixed(2) + ' <span style="font-size:12px;color:var(--muted);">t/ha</span>';
+    elNeto.title = elUmbral.title = '';
+  }
   renderRentabilidad();
 }
 
